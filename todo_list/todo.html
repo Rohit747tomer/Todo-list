@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>todo list</title>
+  <link rel="stylesheet" href="todo.js">
+  <style>
+    h1 { text-align: center; }
+    body {
+      font-family: Arial;
+      background-color: rgb(65, 65, 145);
+      color: white;
+    }
+    .todo-container {
+      display: grid;
+      grid-template-columns: 40px 200px 120px 120px 200px 100px;
+      gap: 10px;
+      margin: 20px;
+      align-items: center;
+    }
+    .sty { margin: 20px; }
+    #todo-input, #todo-date, #todo-time, #todo-remarks {
+      margin: 5px;
+      padding: 6px;
+      border-radius: 5px;
+      border: none;
+    }
+    #todo-input { width: 15vw; }
+    #todo-date, #todo-time { width: 10vw; }
+    #todo-remarks { width: 15vw; }
+    .button {
+      background-color: darkgreen;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+    .button:hover { background-color: green; }
+  </style>
+</head>
+<body>
+  <h1 id="main-heading">TODO list</h1>
+
+  <div class="sty">
+    <input id="todo-input" type="text" placeholder="Enter Todo here">
+    <input id="todo-date" type="date">
+    <input id="todo-time" type="time">
+    <input id="todo-remarks" type="text" placeholder="Remarks">
+    <button class="button" onclick="addTodo();">Add</button>
+  </div>
+
+  <div class="todo-container" id="todo-items"></div>
+
+  <script>
+    let todoList = [
+      { item:'Buy Milk', dueDate:'2025-09-21', currentTime:'10:00', remarks:'From supermarket', done:false },
+      { item:'Go to play', dueDate:'2025-09-21', currentTime:'17:00', remarks:'With friends', done:false },
+    ];
+
+    function getCurrentDate() {
+      let now = new Date();
+      let yyyy = now.getFullYear();
+      let mm = String(now.getMonth() + 1).padStart(2, '0');
+      let dd = String(now.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function getCurrentTime() {
+      let now = new Date();
+      let hh = String(now.getHours()).padStart(2, '0');
+      let mm = String(now.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    
+    window.onload = () => {
+      document.querySelector('#todo-date').value = getCurrentDate();
+      document.querySelector('#todo-time').value = getCurrentTime();
+      displayItems();
+      checkDeadlines();
+      setInterval(checkDeadlines, 60000); 
+    }
+
+    function addTodo(){
+      let inputElement = document.querySelector('#todo-input');
+      let dateElement = document.querySelector('#todo-date');
+      let timeElement = document.querySelector('#todo-time');
+      let remarksElement = document.querySelector('#todo-remarks');
+
+      let todoItem = inputElement.value;
+      let todoDate = dateElement.value || getCurrentDate();
+      let todoTime = timeElement.value || getCurrentTime();
+      let todoRemarks = remarksElement.value;
+
+      todoList.push({
+        item: todoItem,
+        dueDate: todoDate,
+        currentTime: todoTime,
+        remarks: todoRemarks,
+        done: false
+      });
+
+      inputElement.value = '';
+      dateElement.value = getCurrentDate();
+      timeElement.value = getCurrentTime();
+      remarksElement.value = '';
+
+      displayItems();
+    }
+
+    function displayItems(){
+      let containerElement = document.querySelector('#todo-items');
+      let newHtml = '';
+
+      for(let i=0; i< todoList.length; i++){
+        let {item, dueDate, currentTime, remarks, done} = todoList[i];
+
+        newHtml += `
+          <input type="checkbox" ${done ? "checked" : ""} onclick="toggleDone(${i})">
+          <span style="text-decoration:${done ? 'line-through' : 'none'}">${item}</span>
+          <span>${dueDate}</span>
+          <span>${currentTime}</span>
+          <span>${remarks}</span>
+          <button class="button" onclick="todoList.splice(${i},1);displayItems();">Delete</button>
+        `;
+      }
+
+      containerElement.innerHTML = newHtml;
+    }
+
+    function toggleDone(index){
+      todoList[index].done = !todoList[index].done;
+      displayItems();
+    }
+
+    function checkDeadlines(){
+      let now = new Date();
+      for(let i=0;i<todoList.length;i++){
+        let {dueDate, currentTime, done, item} = todoList[i];
+        if(!done){
+          let deadline = new Date(`${dueDate}T${currentTime}`);
+          if(now > deadline){
+            alert(`⏰ Reminder: Time is up for "${item}"`);
+            todoList[i].done = true; 
+            displayItems();
+          }
+        }
+      }
+    }
+  </script>
+</body>
+</html>
